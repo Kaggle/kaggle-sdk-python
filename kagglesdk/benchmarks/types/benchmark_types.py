@@ -1,6 +1,6 @@
 from datetime import datetime
 import enum
-from kagglesdk.benchmarks.types.benchmark_enums import BenchmarkArenaArtifactType, BenchmarkGalleryCardSize, BenchmarkModelImportanceLevel, Modality
+from kagglesdk.benchmarks.types.benchmark_enums import BenchmarkArenaArtifactType, BenchmarkGalleryCardSize, BenchmarkMetricProducerRunState, BenchmarkModelImportanceLevel, Modality
 from kagglesdk.kaggle_object import *
 from kagglesdk.licenses.types.licenses_types import License
 from kagglesdk.users.types.legacy_organizations_service import OrganizationCard
@@ -36,6 +36,25 @@ class HarborMetricType(enum.Enum):
   HARBOR_METRIC_TYPE_MIN = 2
   HARBOR_METRIC_TYPE_MAX = 3
   HARBOR_METRIC_TYPE_MEAN = 4
+
+class ModelProxyUsageAttribution(enum.Enum):
+  r"""
+  How a run's Model Proxy usage was split between its candidate and its judge.
+  Saved to the DB. Do not modify existing values.
+  """
+  MODEL_PROXY_USAGE_ATTRIBUTION_UNSPECIFIED = 0
+  MODEL_PROXY_USAGE_ATTRIBUTION_LABELED = 1
+  """Every request carried a role label."""
+  MODEL_PROXY_USAGE_ATTRIBUTION_INFERRED = 2
+  r"""
+  Some requests used the unlabeled legacy token, and each was assigned a role
+  by the model it called.
+  """
+  MODEL_PROXY_USAGE_ATTRIBUTION_UNATTRIBUTED = 3
+  r"""
+  Some unlabeled requests went to models that are neither the candidate's nor
+  the judge's, so their spend counts as the candidate's.
+  """
 
 class ApiTaskCreationValidationConfig(KaggleObject):
   r"""
@@ -172,8 +191,8 @@ class ApiValidationStage(KaggleObject):
 
 class BenchmarkArenaCombination(KaggleObject):
   r"""
-  A (task version, candidate) combination opted into a benchmark version's
-  arena. The candidate matches the task version's candidate type.
+  A (task version, candidate) combination in a benchmark version's arena. The
+  candidate matches the task version's candidate type.
 
   Attributes:
     task_version_id (int)
@@ -733,6 +752,173 @@ class BenchmarkMetricProducerInputOptions(KaggleObject):
     if not isinstance(output_path_regex, str):
       raise TypeError('output_path_regex must be of type str')
     self._output_path_regex = output_path_regex
+
+
+class BenchmarkMetricProducerRun(KaggleObject):
+  r"""
+  Attributes:
+    id (int)
+    benchmark_version_id (int)
+    benchmark_metric_producer_id (int)
+    kkb_session_id (int)
+    state (BenchmarkMetricProducerRunState)
+    error_message (str)
+      Replaced with a notice for callers who neither created the run nor can see
+      every candidate, since it can name unpublished ones.
+    creator_user_id (int)
+    create_time (datetime)
+    update_time (datetime)
+    is_displayed (bool)
+      True when the benchmark version's DisplayedMetricProducerRunId points here.
+  """
+
+  def __init__(self):
+    self._id = 0
+    self._benchmark_version_id = 0
+    self._benchmark_metric_producer_id = 0
+    self._kkb_session_id = None
+    self._state = BenchmarkMetricProducerRunState.BENCHMARK_METRIC_PRODUCER_RUN_STATE_UNSPECIFIED
+    self._error_message = None
+    self._creator_user_id = 0
+    self._create_time = None
+    self._update_time = None
+    self._is_displayed = False
+    self._freeze()
+
+  @property
+  def id(self) -> int:
+    return self._id
+
+  @id.setter
+  def id(self, id: int):
+    if id is None:
+      del self.id
+      return
+    if not isinstance(id, int):
+      raise TypeError('id must be of type int')
+    self._id = id
+
+  @property
+  def benchmark_version_id(self) -> int:
+    return self._benchmark_version_id
+
+  @benchmark_version_id.setter
+  def benchmark_version_id(self, benchmark_version_id: int):
+    if benchmark_version_id is None:
+      del self.benchmark_version_id
+      return
+    if not isinstance(benchmark_version_id, int):
+      raise TypeError('benchmark_version_id must be of type int')
+    self._benchmark_version_id = benchmark_version_id
+
+  @property
+  def benchmark_metric_producer_id(self) -> int:
+    return self._benchmark_metric_producer_id
+
+  @benchmark_metric_producer_id.setter
+  def benchmark_metric_producer_id(self, benchmark_metric_producer_id: int):
+    if benchmark_metric_producer_id is None:
+      del self.benchmark_metric_producer_id
+      return
+    if not isinstance(benchmark_metric_producer_id, int):
+      raise TypeError('benchmark_metric_producer_id must be of type int')
+    self._benchmark_metric_producer_id = benchmark_metric_producer_id
+
+  @property
+  def kkb_session_id(self) -> int:
+    return self._kkb_session_id or 0
+
+  @kkb_session_id.setter
+  def kkb_session_id(self, kkb_session_id: Optional[int]):
+    if kkb_session_id is None:
+      del self.kkb_session_id
+      return
+    if not isinstance(kkb_session_id, int):
+      raise TypeError('kkb_session_id must be of type int')
+    self._kkb_session_id = kkb_session_id
+
+  @property
+  def state(self) -> 'BenchmarkMetricProducerRunState':
+    return self._state
+
+  @state.setter
+  def state(self, state: 'BenchmarkMetricProducerRunState'):
+    if state is None:
+      del self.state
+      return
+    if not isinstance(state, BenchmarkMetricProducerRunState):
+      raise TypeError('state must be of type BenchmarkMetricProducerRunState')
+    self._state = state
+
+  @property
+  def error_message(self) -> str:
+    r"""
+    Replaced with a notice for callers who neither created the run nor can see
+    every candidate, since it can name unpublished ones.
+    """
+    return self._error_message or ""
+
+  @error_message.setter
+  def error_message(self, error_message: Optional[str]):
+    if error_message is None:
+      del self.error_message
+      return
+    if not isinstance(error_message, str):
+      raise TypeError('error_message must be of type str')
+    self._error_message = error_message
+
+  @property
+  def creator_user_id(self) -> int:
+    return self._creator_user_id
+
+  @creator_user_id.setter
+  def creator_user_id(self, creator_user_id: int):
+    if creator_user_id is None:
+      del self.creator_user_id
+      return
+    if not isinstance(creator_user_id, int):
+      raise TypeError('creator_user_id must be of type int')
+    self._creator_user_id = creator_user_id
+
+  @property
+  def create_time(self) -> datetime:
+    return self._create_time
+
+  @create_time.setter
+  def create_time(self, create_time: datetime):
+    if create_time is None:
+      del self.create_time
+      return
+    if not isinstance(create_time, datetime):
+      raise TypeError('create_time must be of type datetime')
+    self._create_time = create_time
+
+  @property
+  def update_time(self) -> datetime:
+    return self._update_time
+
+  @update_time.setter
+  def update_time(self, update_time: datetime):
+    if update_time is None:
+      del self.update_time
+      return
+    if not isinstance(update_time, datetime):
+      raise TypeError('update_time must be of type datetime')
+    self._update_time = update_time
+
+  @property
+  def is_displayed(self) -> bool:
+    """True when the benchmark version's DisplayedMetricProducerRunId points here."""
+    return self._is_displayed
+
+  @is_displayed.setter
+  def is_displayed(self, is_displayed: bool):
+    if is_displayed is None:
+      del self.is_displayed
+      return
+    if not isinstance(is_displayed, bool):
+      raise TypeError('is_displayed must be of type bool')
+    self._is_displayed = is_displayed
 
 
 class BenchmarkModel(KaggleObject):
@@ -3286,6 +3472,19 @@ BenchmarkMetricProducer._fields = [
 BenchmarkMetricProducerInputOptions._fields = [
   FieldMetadata("resultsOnly", "results_only", "_results_only", bool, False, PredefinedSerializer()),
   FieldMetadata("outputPathRegex", "output_path_regex", "_output_path_regex", str, "", PredefinedSerializer()),
+]
+
+BenchmarkMetricProducerRun._fields = [
+  FieldMetadata("id", "id", "_id", int, 0, PredefinedSerializer()),
+  FieldMetadata("benchmarkVersionId", "benchmark_version_id", "_benchmark_version_id", int, 0, PredefinedSerializer()),
+  FieldMetadata("benchmarkMetricProducerId", "benchmark_metric_producer_id", "_benchmark_metric_producer_id", int, 0, PredefinedSerializer()),
+  FieldMetadata("kkbSessionId", "kkb_session_id", "_kkb_session_id", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("state", "state", "_state", BenchmarkMetricProducerRunState, BenchmarkMetricProducerRunState.BENCHMARK_METRIC_PRODUCER_RUN_STATE_UNSPECIFIED, EnumSerializer()),
+  FieldMetadata("errorMessage", "error_message", "_error_message", str, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("creatorUserId", "creator_user_id", "_creator_user_id", int, 0, PredefinedSerializer()),
+  FieldMetadata("createTime", "create_time", "_create_time", datetime, None, DateTimeSerializer()),
+  FieldMetadata("updateTime", "update_time", "_update_time", datetime, None, DateTimeSerializer()),
+  FieldMetadata("isDisplayed", "is_displayed", "_is_displayed", bool, False, PredefinedSerializer()),
 ]
 
 BenchmarkModel._fields = [

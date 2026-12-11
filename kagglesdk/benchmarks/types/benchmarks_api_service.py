@@ -1,7 +1,7 @@
 from google.protobuf.field_mask_pb2 import FieldMask
-from kagglesdk.benchmarks.types.benchmark_enums import BenchmarkCandidateClass, BenchmarkLeaderboardDisplayType, BenchmarkVersionAgentMappingType
+from kagglesdk.benchmarks.types.benchmark_enums import BenchmarkCandidateClass, BenchmarkLeaderboardDisplayType, BenchmarkMetricProducerRunState, BenchmarkVersionAgentMappingType
 from kagglesdk.benchmarks.types.benchmark_tasks_api_service import ApiBenchmarkTaskSlug
-from kagglesdk.benchmarks.types.benchmark_types import BenchmarkArenaCombination, BenchmarkArenaSettings, BenchmarkMetricProducerInputOptions, BenchmarkModel, BenchmarkResult, DatasetMount, DefinitionSource, EnvVariable, UserSecret
+from kagglesdk.benchmarks.types.benchmark_types import BenchmarkArenaCombination, BenchmarkArenaSettings, BenchmarkMetricProducer, BenchmarkMetricProducerInputOptions, BenchmarkMetricProducerRun, BenchmarkModel, BenchmarkResult, DatasetMount, DefinitionSource, EnvVariable, UserSecret
 from kagglesdk.kaggle_object import *
 from typing import Optional, List
 
@@ -748,6 +748,93 @@ class ApiBenchmarkVersionAgentMapping(KaggleObject):
     self._type = type
 
 
+class ApiCancelBenchmarkMetricProducerRunRequest(KaggleObject):
+  r"""
+  Attributes:
+    owner_slug (str)
+    benchmark_slug (str)
+    version_number (int)
+      Targets the benchmark's current published version, or its draft when
+      there is no published version, if omitted.
+    benchmark_metric_producer_run_id (int)
+  """
+
+  def __init__(self):
+    self._owner_slug = ""
+    self._benchmark_slug = ""
+    self._version_number = None
+    self._benchmark_metric_producer_run_id = 0
+    self._freeze()
+
+  @property
+  def owner_slug(self) -> str:
+    return self._owner_slug
+
+  @owner_slug.setter
+  def owner_slug(self, owner_slug: str):
+    if owner_slug is None:
+      del self.owner_slug
+      return
+    if not isinstance(owner_slug, str):
+      raise TypeError('owner_slug must be of type str')
+    self._owner_slug = owner_slug
+
+  @property
+  def benchmark_slug(self) -> str:
+    return self._benchmark_slug
+
+  @benchmark_slug.setter
+  def benchmark_slug(self, benchmark_slug: str):
+    if benchmark_slug is None:
+      del self.benchmark_slug
+      return
+    if not isinstance(benchmark_slug, str):
+      raise TypeError('benchmark_slug must be of type str')
+    self._benchmark_slug = benchmark_slug
+
+  @property
+  def version_number(self) -> int:
+    r"""
+    Targets the benchmark's current published version, or its draft when
+    there is no published version, if omitted.
+    """
+    return self._version_number or 0
+
+  @version_number.setter
+  def version_number(self, version_number: Optional[int]):
+    if version_number is None:
+      del self.version_number
+      return
+    if not isinstance(version_number, int):
+      raise TypeError('version_number must be of type int')
+    self._version_number = version_number
+
+  @property
+  def benchmark_metric_producer_run_id(self) -> int:
+    return self._benchmark_metric_producer_run_id
+
+  @benchmark_metric_producer_run_id.setter
+  def benchmark_metric_producer_run_id(self, benchmark_metric_producer_run_id: int):
+    if benchmark_metric_producer_run_id is None:
+      del self.benchmark_metric_producer_run_id
+      return
+    if not isinstance(benchmark_metric_producer_run_id, int):
+      raise TypeError('benchmark_metric_producer_run_id must be of type int')
+    self._benchmark_metric_producer_run_id = benchmark_metric_producer_run_id
+
+  def endpoint(self):
+    if self.version_number:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/versions/{version_number}/metrics/runs/{benchmark_metric_producer_run_id}/cancel'
+    else:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metrics/runs/{benchmark_metric_producer_run_id}/cancel'
+    return path.format_map(self.to_field_map(self))
+
+
+  @staticmethod
+  def method():
+    return 'POST'
+
+
 class ApiCreateBenchmarkArenaSettingsRequest(KaggleObject):
   r"""
   Attributes:
@@ -1344,6 +1431,246 @@ class ApiGetBenchmarkLeaderboardRequest(KaggleObject):
     return '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/leaderboard'
 
 
+class ApiGetBenchmarkMetricProducerRequest(KaggleObject):
+  r"""
+  Attributes:
+    owner_slug (str)
+    benchmark_slug (str)
+    version_number (int)
+    benchmark_metric_producer_id (int)
+  """
+
+  def __init__(self):
+    self._owner_slug = ""
+    self._benchmark_slug = ""
+    self._version_number = None
+    self._benchmark_metric_producer_id = 0
+    self._freeze()
+
+  @property
+  def owner_slug(self) -> str:
+    return self._owner_slug
+
+  @owner_slug.setter
+  def owner_slug(self, owner_slug: str):
+    if owner_slug is None:
+      del self.owner_slug
+      return
+    if not isinstance(owner_slug, str):
+      raise TypeError('owner_slug must be of type str')
+    self._owner_slug = owner_slug
+
+  @property
+  def benchmark_slug(self) -> str:
+    return self._benchmark_slug
+
+  @benchmark_slug.setter
+  def benchmark_slug(self, benchmark_slug: str):
+    if benchmark_slug is None:
+      del self.benchmark_slug
+      return
+    if not isinstance(benchmark_slug, str):
+      raise TypeError('benchmark_slug must be of type str')
+    self._benchmark_slug = benchmark_slug
+
+  @property
+  def version_number(self) -> int:
+    return self._version_number or 0
+
+  @version_number.setter
+  def version_number(self, version_number: Optional[int]):
+    if version_number is None:
+      del self.version_number
+      return
+    if not isinstance(version_number, int):
+      raise TypeError('version_number must be of type int')
+    self._version_number = version_number
+
+  @property
+  def benchmark_metric_producer_id(self) -> int:
+    return self._benchmark_metric_producer_id
+
+  @benchmark_metric_producer_id.setter
+  def benchmark_metric_producer_id(self, benchmark_metric_producer_id: int):
+    if benchmark_metric_producer_id is None:
+      del self.benchmark_metric_producer_id
+      return
+    if not isinstance(benchmark_metric_producer_id, int):
+      raise TypeError('benchmark_metric_producer_id must be of type int')
+    self._benchmark_metric_producer_id = benchmark_metric_producer_id
+
+  def endpoint(self):
+    if self.version_number:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/versions/{version_number}/metric-producers/{benchmark_metric_producer_id}'
+    else:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metric-producers/{benchmark_metric_producer_id}'
+    return path.format_map(self.to_field_map(self))
+
+  @staticmethod
+  def endpoint_path():
+    return '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metric-producers/{benchmark_metric_producer_id}'
+
+
+class ApiGetBenchmarkMetricProducerRunLogsRequest(KaggleObject):
+  r"""
+  Attributes:
+    owner_slug (str)
+    benchmark_slug (str)
+    version_number (int)
+    benchmark_metric_producer_run_id (int)
+  """
+
+  def __init__(self):
+    self._owner_slug = ""
+    self._benchmark_slug = ""
+    self._version_number = None
+    self._benchmark_metric_producer_run_id = 0
+    self._freeze()
+
+  @property
+  def owner_slug(self) -> str:
+    return self._owner_slug
+
+  @owner_slug.setter
+  def owner_slug(self, owner_slug: str):
+    if owner_slug is None:
+      del self.owner_slug
+      return
+    if not isinstance(owner_slug, str):
+      raise TypeError('owner_slug must be of type str')
+    self._owner_slug = owner_slug
+
+  @property
+  def benchmark_slug(self) -> str:
+    return self._benchmark_slug
+
+  @benchmark_slug.setter
+  def benchmark_slug(self, benchmark_slug: str):
+    if benchmark_slug is None:
+      del self.benchmark_slug
+      return
+    if not isinstance(benchmark_slug, str):
+      raise TypeError('benchmark_slug must be of type str')
+    self._benchmark_slug = benchmark_slug
+
+  @property
+  def version_number(self) -> int:
+    return self._version_number or 0
+
+  @version_number.setter
+  def version_number(self, version_number: Optional[int]):
+    if version_number is None:
+      del self.version_number
+      return
+    if not isinstance(version_number, int):
+      raise TypeError('version_number must be of type int')
+    self._version_number = version_number
+
+  @property
+  def benchmark_metric_producer_run_id(self) -> int:
+    return self._benchmark_metric_producer_run_id
+
+  @benchmark_metric_producer_run_id.setter
+  def benchmark_metric_producer_run_id(self, benchmark_metric_producer_run_id: int):
+    if benchmark_metric_producer_run_id is None:
+      del self.benchmark_metric_producer_run_id
+      return
+    if not isinstance(benchmark_metric_producer_run_id, int):
+      raise TypeError('benchmark_metric_producer_run_id must be of type int')
+    self._benchmark_metric_producer_run_id = benchmark_metric_producer_run_id
+
+  def endpoint(self):
+    if self.version_number:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/versions/{version_number}/metrics/runs/{benchmark_metric_producer_run_id}/logs'
+    else:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metrics/runs/{benchmark_metric_producer_run_id}/logs'
+    return path.format_map(self.to_field_map(self))
+
+  @staticmethod
+  def endpoint_path():
+    return '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metrics/runs/{benchmark_metric_producer_run_id}/logs'
+
+
+class ApiGetBenchmarkMetricProducerRunRequest(KaggleObject):
+  r"""
+  Attributes:
+    owner_slug (str)
+    benchmark_slug (str)
+    version_number (int)
+    benchmark_metric_producer_run_id (int)
+  """
+
+  def __init__(self):
+    self._owner_slug = ""
+    self._benchmark_slug = ""
+    self._version_number = None
+    self._benchmark_metric_producer_run_id = 0
+    self._freeze()
+
+  @property
+  def owner_slug(self) -> str:
+    return self._owner_slug
+
+  @owner_slug.setter
+  def owner_slug(self, owner_slug: str):
+    if owner_slug is None:
+      del self.owner_slug
+      return
+    if not isinstance(owner_slug, str):
+      raise TypeError('owner_slug must be of type str')
+    self._owner_slug = owner_slug
+
+  @property
+  def benchmark_slug(self) -> str:
+    return self._benchmark_slug
+
+  @benchmark_slug.setter
+  def benchmark_slug(self, benchmark_slug: str):
+    if benchmark_slug is None:
+      del self.benchmark_slug
+      return
+    if not isinstance(benchmark_slug, str):
+      raise TypeError('benchmark_slug must be of type str')
+    self._benchmark_slug = benchmark_slug
+
+  @property
+  def version_number(self) -> int:
+    return self._version_number or 0
+
+  @version_number.setter
+  def version_number(self, version_number: Optional[int]):
+    if version_number is None:
+      del self.version_number
+      return
+    if not isinstance(version_number, int):
+      raise TypeError('version_number must be of type int')
+    self._version_number = version_number
+
+  @property
+  def benchmark_metric_producer_run_id(self) -> int:
+    return self._benchmark_metric_producer_run_id
+
+  @benchmark_metric_producer_run_id.setter
+  def benchmark_metric_producer_run_id(self, benchmark_metric_producer_run_id: int):
+    if benchmark_metric_producer_run_id is None:
+      del self.benchmark_metric_producer_run_id
+      return
+    if not isinstance(benchmark_metric_producer_run_id, int):
+      raise TypeError('benchmark_metric_producer_run_id must be of type int')
+    self._benchmark_metric_producer_run_id = benchmark_metric_producer_run_id
+
+  def endpoint(self):
+    if self.version_number:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/versions/{version_number}/metrics/runs/{benchmark_metric_producer_run_id}'
+    else:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metrics/runs/{benchmark_metric_producer_run_id}'
+    return path.format_map(self.to_field_map(self))
+
+  @staticmethod
+  def endpoint_path():
+    return '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metrics/runs/{benchmark_metric_producer_run_id}'
+
+
 class ApiGetBenchmarkModelVersionConfigRequest(KaggleObject):
   r"""
   Attributes:
@@ -1453,8 +1780,7 @@ class ApiListBenchmarkArenaCombinationsResponse(KaggleObject):
   r"""
   Attributes:
     combinations (BenchmarkArenaCombination)
-      Only those whose task version and candidate are still in the benchmark
-      version and readable by the caller.
+      Only those whose candidate is readable by the caller.
   """
 
   def __init__(self):
@@ -1463,10 +1789,7 @@ class ApiListBenchmarkArenaCombinationsResponse(KaggleObject):
 
   @property
   def combinations(self) -> Optional[List[Optional['BenchmarkArenaCombination']]]:
-    r"""
-    Only those whose task version and candidate are still in the benchmark
-    version and readable by the caller.
-    """
+    """Only those whose candidate is readable by the caller."""
     return self._combinations
 
   @combinations.setter
@@ -1479,6 +1802,337 @@ class ApiListBenchmarkArenaCombinationsResponse(KaggleObject):
     if not all([isinstance(t, BenchmarkArenaCombination) for t in combinations]):
       raise TypeError('combinations must contain only items of type BenchmarkArenaCombination')
     self._combinations = combinations
+
+
+class ApiListBenchmarkMetricProducerRunsRequest(KaggleObject):
+  r"""
+  Attributes:
+    owner_slug (str)
+    benchmark_slug (str)
+    version_number (int)
+    benchmark_metric_producer_id (int)
+    state (BenchmarkMetricProducerRunState)
+    page_size (int)
+    page_token (str)
+  """
+
+  def __init__(self):
+    self._owner_slug = ""
+    self._benchmark_slug = ""
+    self._version_number = None
+    self._benchmark_metric_producer_id = None
+    self._state = None
+    self._page_size = 0
+    self._page_token = ""
+    self._freeze()
+
+  @property
+  def owner_slug(self) -> str:
+    return self._owner_slug
+
+  @owner_slug.setter
+  def owner_slug(self, owner_slug: str):
+    if owner_slug is None:
+      del self.owner_slug
+      return
+    if not isinstance(owner_slug, str):
+      raise TypeError('owner_slug must be of type str')
+    self._owner_slug = owner_slug
+
+  @property
+  def benchmark_slug(self) -> str:
+    return self._benchmark_slug
+
+  @benchmark_slug.setter
+  def benchmark_slug(self, benchmark_slug: str):
+    if benchmark_slug is None:
+      del self.benchmark_slug
+      return
+    if not isinstance(benchmark_slug, str):
+      raise TypeError('benchmark_slug must be of type str')
+    self._benchmark_slug = benchmark_slug
+
+  @property
+  def version_number(self) -> int:
+    return self._version_number or 0
+
+  @version_number.setter
+  def version_number(self, version_number: Optional[int]):
+    if version_number is None:
+      del self.version_number
+      return
+    if not isinstance(version_number, int):
+      raise TypeError('version_number must be of type int')
+    self._version_number = version_number
+
+  @property
+  def benchmark_metric_producer_id(self) -> int:
+    return self._benchmark_metric_producer_id or 0
+
+  @benchmark_metric_producer_id.setter
+  def benchmark_metric_producer_id(self, benchmark_metric_producer_id: Optional[int]):
+    if benchmark_metric_producer_id is None:
+      del self.benchmark_metric_producer_id
+      return
+    if not isinstance(benchmark_metric_producer_id, int):
+      raise TypeError('benchmark_metric_producer_id must be of type int')
+    self._benchmark_metric_producer_id = benchmark_metric_producer_id
+
+  @property
+  def state(self) -> 'BenchmarkMetricProducerRunState':
+    return self._state or BenchmarkMetricProducerRunState.BENCHMARK_METRIC_PRODUCER_RUN_STATE_UNSPECIFIED
+
+  @state.setter
+  def state(self, state: Optional['BenchmarkMetricProducerRunState']):
+    if state is None:
+      del self.state
+      return
+    if not isinstance(state, BenchmarkMetricProducerRunState):
+      raise TypeError('state must be of type BenchmarkMetricProducerRunState')
+    self._state = state
+
+  @property
+  def page_size(self) -> int:
+    return self._page_size
+
+  @page_size.setter
+  def page_size(self, page_size: int):
+    if page_size is None:
+      del self.page_size
+      return
+    if not isinstance(page_size, int):
+      raise TypeError('page_size must be of type int')
+    self._page_size = page_size
+
+  @property
+  def page_token(self) -> str:
+    return self._page_token
+
+  @page_token.setter
+  def page_token(self, page_token: str):
+    if page_token is None:
+      del self.page_token
+      return
+    if not isinstance(page_token, str):
+      raise TypeError('page_token must be of type str')
+    self._page_token = page_token
+
+  def endpoint(self):
+    if self.version_number:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/versions/{version_number}/metrics/runs/list'
+    else:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metrics/runs/list'
+    return path.format_map(self.to_field_map(self))
+
+  @staticmethod
+  def endpoint_path():
+    return '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metrics/runs/list'
+
+
+class ApiListBenchmarkMetricProducerRunsResponse(KaggleObject):
+  r"""
+  Attributes:
+    runs (BenchmarkMetricProducerRun)
+    next_page_token (str)
+    displayed_metric_producer_run_id (int)
+      The version's displayed run, whatever the page or filters.
+  """
+
+  def __init__(self):
+    self._runs = []
+    self._next_page_token = None
+    self._displayed_metric_producer_run_id = None
+    self._freeze()
+
+  @property
+  def runs(self) -> Optional[List[Optional['BenchmarkMetricProducerRun']]]:
+    return self._runs
+
+  @runs.setter
+  def runs(self, runs: Optional[List[Optional['BenchmarkMetricProducerRun']]]):
+    if runs is None:
+      del self.runs
+      return
+    if not isinstance(runs, list):
+      raise TypeError('runs must be of type list')
+    if not all([isinstance(t, BenchmarkMetricProducerRun) for t in runs]):
+      raise TypeError('runs must contain only items of type BenchmarkMetricProducerRun')
+    self._runs = runs
+
+  @property
+  def next_page_token(self) -> str:
+    return self._next_page_token or ""
+
+  @next_page_token.setter
+  def next_page_token(self, next_page_token: Optional[str]):
+    if next_page_token is None:
+      del self.next_page_token
+      return
+    if not isinstance(next_page_token, str):
+      raise TypeError('next_page_token must be of type str')
+    self._next_page_token = next_page_token
+
+  @property
+  def displayed_metric_producer_run_id(self) -> int:
+    """The version's displayed run, whatever the page or filters."""
+    return self._displayed_metric_producer_run_id or 0
+
+  @displayed_metric_producer_run_id.setter
+  def displayed_metric_producer_run_id(self, displayed_metric_producer_run_id: Optional[int]):
+    if displayed_metric_producer_run_id is None:
+      del self.displayed_metric_producer_run_id
+      return
+    if not isinstance(displayed_metric_producer_run_id, int):
+      raise TypeError('displayed_metric_producer_run_id must be of type int')
+    self._displayed_metric_producer_run_id = displayed_metric_producer_run_id
+
+  @property
+  def nextPageToken(self):
+    return self.next_page_token
+
+  @property
+  def displayedMetricProducerRunId(self):
+    return self.displayed_metric_producer_run_id
+
+
+class ApiListBenchmarkMetricProducersRequest(KaggleObject):
+  r"""
+  Attributes:
+    owner_slug (str)
+    benchmark_slug (str)
+    version_number (int)
+    page_size (int)
+    page_token (str)
+  """
+
+  def __init__(self):
+    self._owner_slug = ""
+    self._benchmark_slug = ""
+    self._version_number = None
+    self._page_size = 0
+    self._page_token = ""
+    self._freeze()
+
+  @property
+  def owner_slug(self) -> str:
+    return self._owner_slug
+
+  @owner_slug.setter
+  def owner_slug(self, owner_slug: str):
+    if owner_slug is None:
+      del self.owner_slug
+      return
+    if not isinstance(owner_slug, str):
+      raise TypeError('owner_slug must be of type str')
+    self._owner_slug = owner_slug
+
+  @property
+  def benchmark_slug(self) -> str:
+    return self._benchmark_slug
+
+  @benchmark_slug.setter
+  def benchmark_slug(self, benchmark_slug: str):
+    if benchmark_slug is None:
+      del self.benchmark_slug
+      return
+    if not isinstance(benchmark_slug, str):
+      raise TypeError('benchmark_slug must be of type str')
+    self._benchmark_slug = benchmark_slug
+
+  @property
+  def version_number(self) -> int:
+    return self._version_number or 0
+
+  @version_number.setter
+  def version_number(self, version_number: Optional[int]):
+    if version_number is None:
+      del self.version_number
+      return
+    if not isinstance(version_number, int):
+      raise TypeError('version_number must be of type int')
+    self._version_number = version_number
+
+  @property
+  def page_size(self) -> int:
+    return self._page_size
+
+  @page_size.setter
+  def page_size(self, page_size: int):
+    if page_size is None:
+      del self.page_size
+      return
+    if not isinstance(page_size, int):
+      raise TypeError('page_size must be of type int')
+    self._page_size = page_size
+
+  @property
+  def page_token(self) -> str:
+    return self._page_token
+
+  @page_token.setter
+  def page_token(self, page_token: str):
+    if page_token is None:
+      del self.page_token
+      return
+    if not isinstance(page_token, str):
+      raise TypeError('page_token must be of type str')
+    self._page_token = page_token
+
+  def endpoint(self):
+    if self.version_number:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/versions/{version_number}/metric-producers/list'
+    else:
+      path = '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metric-producers/list'
+    return path.format_map(self.to_field_map(self))
+
+  @staticmethod
+  def endpoint_path():
+    return '/api/v1/benchmarks/{owner_slug}/{benchmark_slug}/metric-producers/list'
+
+
+class ApiListBenchmarkMetricProducersResponse(KaggleObject):
+  r"""
+  Attributes:
+    producers (BenchmarkMetricProducer)
+    next_page_token (str)
+  """
+
+  def __init__(self):
+    self._producers = []
+    self._next_page_token = None
+    self._freeze()
+
+  @property
+  def producers(self) -> Optional[List[Optional['BenchmarkMetricProducer']]]:
+    return self._producers
+
+  @producers.setter
+  def producers(self, producers: Optional[List[Optional['BenchmarkMetricProducer']]]):
+    if producers is None:
+      del self.producers
+      return
+    if not isinstance(producers, list):
+      raise TypeError('producers must be of type list')
+    if not all([isinstance(t, BenchmarkMetricProducer) for t in producers]):
+      raise TypeError('producers must contain only items of type BenchmarkMetricProducer')
+    self._producers = producers
+
+  @property
+  def next_page_token(self) -> str:
+    return self._next_page_token or ""
+
+  @next_page_token.setter
+  def next_page_token(self, next_page_token: Optional[str]):
+    if next_page_token is None:
+      del self.next_page_token
+      return
+    if not isinstance(next_page_token, str):
+      raise TypeError('next_page_token must be of type str')
+    self._next_page_token = next_page_token
+
+  @property
+  def nextPageToken(self):
+    return self.next_page_token
 
 
 class ApiListBenchmarkModelsRequest(KaggleObject):
@@ -2310,11 +2964,11 @@ class ApiUpdateBenchmarkArenaCombinationsRequest(KaggleObject):
       Targets the benchmark's current published version, or its draft when
       there is no published version, if omitted.
     add (BenchmarkArenaCombination)
-      Each must be a task version holding the benchmark version's runs and a
-      mapped candidate of that task version's candidate type. Already opted-in
-      combinations are ignored.
+      Combinations not opted out are ignored.
     remove (BenchmarkArenaCombination)
-      Combinations not opted in are ignored.
+      Each must be one of the arena's task versions and a mapped candidate of
+      that task version's candidate type. Combinations already opted out are
+      ignored.
   """
 
   def __init__(self):
@@ -2370,11 +3024,7 @@ class ApiUpdateBenchmarkArenaCombinationsRequest(KaggleObject):
 
   @property
   def add(self) -> Optional[List[Optional['BenchmarkArenaCombination']]]:
-    r"""
-    Each must be a task version holding the benchmark version's runs and a
-    mapped candidate of that task version's candidate type. Already opted-in
-    combinations are ignored.
-    """
+    """Combinations not opted out are ignored."""
     return self._add
 
   @add.setter
@@ -2390,7 +3040,11 @@ class ApiUpdateBenchmarkArenaCombinationsRequest(KaggleObject):
 
   @property
   def remove(self) -> Optional[List[Optional['BenchmarkArenaCombination']]]:
-    """Combinations not opted in are ignored."""
+    r"""
+    Each must be one of the arena's task versions and a mapped candidate of
+    that task version's candidate type. Combinations already opted out are
+    ignored.
+    """
     return self._remove
 
   @remove.setter
@@ -2425,9 +3079,7 @@ class ApiUpdateBenchmarkArenaCombinationsResponse(KaggleObject):
   r"""
   Attributes:
     not_added (BenchmarkArenaCombination)
-      Added combinations not saved because voters would have nothing to see:
-      the task names no artifact, or the candidate's counted run didn't
-      complete with output holding it.
+      No longer set: opting in no longer copies artifacts up front.
   """
 
   def __init__(self):
@@ -2436,11 +3088,7 @@ class ApiUpdateBenchmarkArenaCombinationsResponse(KaggleObject):
 
   @property
   def not_added(self) -> Optional[List[Optional['BenchmarkArenaCombination']]]:
-    r"""
-    Added combinations not saved because voters would have nothing to see:
-    the task names no artifact, or the candidate's counted run didn't
-    complete with output holding it.
-    """
+    """No longer set: opting in no longer copies artifacts up front."""
     return self._not_added
 
   @not_added.setter
@@ -2767,6 +3415,13 @@ ApiBenchmarkVersionAgentMapping._fields = [
   FieldMetadata("type", "type", "_type", BenchmarkVersionAgentMappingType, BenchmarkVersionAgentMappingType.BENCHMARK_VERSION_AGENT_MAPPING_TYPE_UNSPECIFIED, EnumSerializer()),
 ]
 
+ApiCancelBenchmarkMetricProducerRunRequest._fields = [
+  FieldMetadata("ownerSlug", "owner_slug", "_owner_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("benchmarkSlug", "benchmark_slug", "_benchmark_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("versionNumber", "version_number", "_version_number", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("benchmarkMetricProducerRunId", "benchmark_metric_producer_run_id", "_benchmark_metric_producer_run_id", int, 0, PredefinedSerializer()),
+]
+
 ApiCreateBenchmarkArenaSettingsRequest._fields = [
   FieldMetadata("ownerSlug", "owner_slug", "_owner_slug", str, "", PredefinedSerializer()),
   FieldMetadata("benchmarkSlug", "benchmark_slug", "_benchmark_slug", str, "", PredefinedSerializer()),
@@ -2818,6 +3473,27 @@ ApiGetBenchmarkLeaderboardRequest._fields = [
   FieldMetadata("versionNumber", "version_number", "_version_number", int, None, PredefinedSerializer(), optional=True),
 ]
 
+ApiGetBenchmarkMetricProducerRequest._fields = [
+  FieldMetadata("ownerSlug", "owner_slug", "_owner_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("benchmarkSlug", "benchmark_slug", "_benchmark_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("versionNumber", "version_number", "_version_number", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("benchmarkMetricProducerId", "benchmark_metric_producer_id", "_benchmark_metric_producer_id", int, 0, PredefinedSerializer()),
+]
+
+ApiGetBenchmarkMetricProducerRunLogsRequest._fields = [
+  FieldMetadata("ownerSlug", "owner_slug", "_owner_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("benchmarkSlug", "benchmark_slug", "_benchmark_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("versionNumber", "version_number", "_version_number", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("benchmarkMetricProducerRunId", "benchmark_metric_producer_run_id", "_benchmark_metric_producer_run_id", int, 0, PredefinedSerializer()),
+]
+
+ApiGetBenchmarkMetricProducerRunRequest._fields = [
+  FieldMetadata("ownerSlug", "owner_slug", "_owner_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("benchmarkSlug", "benchmark_slug", "_benchmark_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("versionNumber", "version_number", "_version_number", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("benchmarkMetricProducerRunId", "benchmark_metric_producer_run_id", "_benchmark_metric_producer_run_id", int, 0, PredefinedSerializer()),
+]
+
 ApiGetBenchmarkModelVersionConfigRequest._fields = [
   FieldMetadata("id", "id", "_id", int, 0, PredefinedSerializer()),
 ]
@@ -2830,6 +3506,35 @@ ApiListBenchmarkArenaCombinationsRequest._fields = [
 
 ApiListBenchmarkArenaCombinationsResponse._fields = [
   FieldMetadata("combinations", "combinations", "_combinations", BenchmarkArenaCombination, [], ListSerializer(KaggleObjectSerializer())),
+]
+
+ApiListBenchmarkMetricProducerRunsRequest._fields = [
+  FieldMetadata("ownerSlug", "owner_slug", "_owner_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("benchmarkSlug", "benchmark_slug", "_benchmark_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("versionNumber", "version_number", "_version_number", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("benchmarkMetricProducerId", "benchmark_metric_producer_id", "_benchmark_metric_producer_id", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("state", "state", "_state", BenchmarkMetricProducerRunState, None, EnumSerializer(), optional=True),
+  FieldMetadata("pageSize", "page_size", "_page_size", int, 0, PredefinedSerializer()),
+  FieldMetadata("pageToken", "page_token", "_page_token", str, "", PredefinedSerializer()),
+]
+
+ApiListBenchmarkMetricProducerRunsResponse._fields = [
+  FieldMetadata("runs", "runs", "_runs", BenchmarkMetricProducerRun, [], ListSerializer(KaggleObjectSerializer())),
+  FieldMetadata("nextPageToken", "next_page_token", "_next_page_token", str, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("displayedMetricProducerRunId", "displayed_metric_producer_run_id", "_displayed_metric_producer_run_id", int, None, PredefinedSerializer(), optional=True),
+]
+
+ApiListBenchmarkMetricProducersRequest._fields = [
+  FieldMetadata("ownerSlug", "owner_slug", "_owner_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("benchmarkSlug", "benchmark_slug", "_benchmark_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("versionNumber", "version_number", "_version_number", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("pageSize", "page_size", "_page_size", int, 0, PredefinedSerializer()),
+  FieldMetadata("pageToken", "page_token", "_page_token", str, "", PredefinedSerializer()),
+]
+
+ApiListBenchmarkMetricProducersResponse._fields = [
+  FieldMetadata("producers", "producers", "_producers", BenchmarkMetricProducer, [], ListSerializer(KaggleObjectSerializer())),
+  FieldMetadata("nextPageToken", "next_page_token", "_next_page_token", str, None, PredefinedSerializer(), optional=True),
 ]
 
 ApiListBenchmarkModelsRequest._fields = [
