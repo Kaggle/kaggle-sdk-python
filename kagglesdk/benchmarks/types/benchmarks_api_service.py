@@ -1,3 +1,4 @@
+import enum
 from google.protobuf.field_mask_pb2 import FieldMask
 from kagglesdk.benchmarks.types.benchmark_enums import BenchmarkCandidateClass, BenchmarkLeaderboardDisplayType, BenchmarkMetricProducerRunState, BenchmarkVersionAgentMappingType
 from kagglesdk.benchmarks.types.benchmark_tasks_api_service import ApiBenchmarkTaskSlug
@@ -461,19 +462,28 @@ class ApiBenchmarkLeaderboard(KaggleObject):
       benchmark_task_name (str)
       benchmark_task_slug (str)
       task_version (int)
+        Unset for RESULT_TYPE_METRIC columns, which belong to the benchmark
+        version rather than a task version.
       result (BenchmarkResult)
       display_type (BenchmarkLeaderboardDisplayType)
         The scale `result`'s value is on: PERCENTAGES stores 0.85 for 85% while
         RAW_PERCENTAGES stores 85. Columns of one board can differ, so read this
         before comparing numbers across them.
+      result_type (ApiBenchmarkLeaderboard.TaskResult.ResultType)
     """
+
+    class ResultType(enum.Enum):
+      RESULT_TYPE_UNSPECIFIED = 0
+      RESULT_TYPE_TASK = 1
+      RESULT_TYPE_METRIC = 2
 
     def __init__(self):
       self._benchmark_task_name = ""
       self._benchmark_task_slug = ""
-      self._task_version = 0
+      self._task_version = None
       self._result = None
       self._display_type = BenchmarkLeaderboardDisplayType.BENCHMARK_LEADERBOARD_DISPLAY_TYPE_UNSPECIFIED
+      self._result_type = self.ResultType.RESULT_TYPE_UNSPECIFIED
       self._freeze()
 
     @property
@@ -504,10 +514,14 @@ class ApiBenchmarkLeaderboard(KaggleObject):
 
     @property
     def task_version(self) -> int:
-      return self._task_version
+      r"""
+      Unset for RESULT_TYPE_METRIC columns, which belong to the benchmark
+      version rather than a task version.
+      """
+      return self._task_version or 0
 
     @task_version.setter
-    def task_version(self, task_version: int):
+    def task_version(self, task_version: Optional[int]):
       if task_version is None:
         del self.task_version
         return
@@ -545,6 +559,19 @@ class ApiBenchmarkLeaderboard(KaggleObject):
       if not isinstance(display_type, BenchmarkLeaderboardDisplayType):
         raise TypeError('display_type must be of type BenchmarkLeaderboardDisplayType')
       self._display_type = display_type
+
+    @property
+    def result_type(self) -> 'ApiBenchmarkLeaderboard.TaskResult.ResultType':
+      return self._result_type
+
+    @result_type.setter
+    def result_type(self, result_type: 'ApiBenchmarkLeaderboard.TaskResult.ResultType'):
+      if result_type is None:
+        del self.result_type
+        return
+      if not isinstance(result_type, ApiBenchmarkLeaderboard.TaskResult.ResultType):
+        raise TypeError('result_type must be of type ApiBenchmarkLeaderboard.TaskResult.ResultType')
+      self._result_type = result_type
 
 
   def __init__(self):
@@ -3391,9 +3418,10 @@ ApiBenchmarkLeaderboard.LeaderboardRow._fields = [
 ApiBenchmarkLeaderboard.TaskResult._fields = [
   FieldMetadata("benchmarkTaskName", "benchmark_task_name", "_benchmark_task_name", str, "", PredefinedSerializer()),
   FieldMetadata("benchmarkTaskSlug", "benchmark_task_slug", "_benchmark_task_slug", str, "", PredefinedSerializer()),
-  FieldMetadata("taskVersion", "task_version", "_task_version", int, 0, PredefinedSerializer()),
+  FieldMetadata("taskVersion", "task_version", "_task_version", int, None, PredefinedSerializer(), optional=True),
   FieldMetadata("result", "result", "_result", BenchmarkResult, None, KaggleObjectSerializer()),
   FieldMetadata("displayType", "display_type", "_display_type", BenchmarkLeaderboardDisplayType, BenchmarkLeaderboardDisplayType.BENCHMARK_LEADERBOARD_DISPLAY_TYPE_UNSPECIFIED, EnumSerializer()),
+  FieldMetadata("resultType", "result_type", "_result_type", ApiBenchmarkLeaderboard.TaskResult.ResultType, ApiBenchmarkLeaderboard.TaskResult.ResultType.RESULT_TYPE_UNSPECIFIED, EnumSerializer()),
 ]
 
 ApiBenchmarkLeaderboard._fields = [

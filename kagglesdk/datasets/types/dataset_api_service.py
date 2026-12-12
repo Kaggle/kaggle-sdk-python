@@ -1787,6 +1787,9 @@ class ApiGetDatasetMetadataRequest(KaggleObject):
     owner_slug (str)
     dataset_slug (str)
     dataset_version_number (int)
+      Optional. Selects the dataset version whose `download_notice` is returned;
+      `info` always describes the current version. Returns NotFound if the
+      version doesn't exist.
   """
 
   def __init__(self):
@@ -1823,6 +1826,11 @@ class ApiGetDatasetMetadataRequest(KaggleObject):
 
   @property
   def dataset_version_number(self) -> int:
+    r"""
+    Optional. Selects the dataset version whose `download_notice` is returned;
+    `info` always describes the current version. Returns NotFound if the
+    version doesn't exist.
+    """
     return self._dataset_version_number or 0
 
   @dataset_version_number.setter
