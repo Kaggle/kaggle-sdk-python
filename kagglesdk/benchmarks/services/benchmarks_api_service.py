@@ -1,5 +1,6 @@
-from kagglesdk.benchmarks.types.benchmark_types import BenchmarkArenaSettings, BenchmarkMetricProducer
-from kagglesdk.benchmarks.types.benchmarks_api_service import ApiAddTasksToBenchmarkRequest, ApiAddTasksToBenchmarkResponse, ApiBatchScheduleBenchmarkMetricsRequest, ApiBatchScheduleBenchmarkMetricsResponse, ApiBenchmarkLeaderboard, ApiBenchmarkModelVersionConfig, ApiCreateBenchmarkArenaSettingsRequest, ApiCreateBenchmarkMetricProducerRequest, ApiCreateBenchmarkModelVersionConfigRequest, ApiCreateBenchmarkVersionAgentMappingsRequest, ApiCreateBenchmarkVersionAgentMappingsResponse, ApiDeleteBenchmarkVersionAgentMappingsRequest, ApiDeleteBenchmarkVersionAgentMappingsResponse, ApiGetBenchmarkArenaSettingsRequest, ApiGetBenchmarkLeaderboardRequest, ApiGetBenchmarkModelVersionConfigRequest, ApiListBenchmarkArenaCombinationsRequest, ApiListBenchmarkArenaCombinationsResponse, ApiListBenchmarkModelsRequest, ApiListBenchmarkModelsResponse, ApiListBenchmarkModelVersionConfigsRequest, ApiListBenchmarkModelVersionConfigsResponse, ApiListBenchmarkVersionAgentMappingsRequest, ApiListBenchmarkVersionAgentMappingsResponse, ApiRegisterAuxiliaryModelVersionConfigsRequest, ApiRemoveTasksFromBenchmarkRequest, ApiRemoveTasksFromBenchmarkResponse, ApiSetDisplayedBenchmarkMetricProducerRunRequest, ApiSetDisplayedBenchmarkMetricProducerRunResponse, ApiUnregisterAuxiliaryModelVersionConfigsRequest, ApiUpdateBenchmarkArenaCombinationsRequest, ApiUpdateBenchmarkArenaCombinationsResponse, ApiUpdateBenchmarkArenaSettingsRequest, ApiValidateBenchmarkMetricProducerOutputRequest, ApiValidateBenchmarkMetricProducerOutputResponse
+from kagglesdk.benchmarks.types.benchmark_types import BenchmarkArenaSettings, BenchmarkMetricProducer, BenchmarkMetricProducerRun
+from kagglesdk.benchmarks.types.benchmarks_api_service import ApiAddTasksToBenchmarkRequest, ApiAddTasksToBenchmarkResponse, ApiBatchScheduleBenchmarkMetricsRequest, ApiBatchScheduleBenchmarkMetricsResponse, ApiBenchmarkLeaderboard, ApiBenchmarkModelVersionConfig, ApiCancelBenchmarkMetricProducerRunRequest, ApiCreateBenchmarkArenaSettingsRequest, ApiCreateBenchmarkMetricProducerRequest, ApiCreateBenchmarkModelVersionConfigRequest, ApiCreateBenchmarkVersionAgentMappingsRequest, ApiCreateBenchmarkVersionAgentMappingsResponse, ApiDeleteBenchmarkVersionAgentMappingsRequest, ApiDeleteBenchmarkVersionAgentMappingsResponse, ApiGetBenchmarkArenaSettingsRequest, ApiGetBenchmarkLeaderboardRequest, ApiGetBenchmarkMetricProducerRequest, ApiGetBenchmarkMetricProducerRunLogsRequest, ApiGetBenchmarkMetricProducerRunRequest, ApiGetBenchmarkModelVersionConfigRequest, ApiListBenchmarkArenaCombinationsRequest, ApiListBenchmarkArenaCombinationsResponse, ApiListBenchmarkMetricProducerRunsRequest, ApiListBenchmarkMetricProducerRunsResponse, ApiListBenchmarkMetricProducersRequest, ApiListBenchmarkMetricProducersResponse, ApiListBenchmarkModelsRequest, ApiListBenchmarkModelsResponse, ApiListBenchmarkModelVersionConfigsRequest, ApiListBenchmarkModelVersionConfigsResponse, ApiListBenchmarkVersionAgentMappingsRequest, ApiListBenchmarkVersionAgentMappingsResponse, ApiRegisterAuxiliaryModelVersionConfigsRequest, ApiRemoveTasksFromBenchmarkRequest, ApiRemoveTasksFromBenchmarkResponse, ApiSetDisplayedBenchmarkMetricProducerRunRequest, ApiSetDisplayedBenchmarkMetricProducerRunResponse, ApiUnregisterAuxiliaryModelVersionConfigsRequest, ApiUpdateBenchmarkArenaCombinationsRequest, ApiUpdateBenchmarkArenaCombinationsResponse, ApiUpdateBenchmarkArenaSettingsRequest, ApiValidateBenchmarkMetricProducerOutputRequest, ApiValidateBenchmarkMetricProducerOutputResponse
+from kagglesdk.common.types.file_download import FileDownload
 from kagglesdk.kaggle_http_client import KaggleHttpClient
 
 class BenchmarksApiClient(object):
@@ -359,8 +360,9 @@ class BenchmarksApiClient(object):
 
   def list_benchmark_arena_combinations(self, request: ApiListBenchmarkArenaCombinationsRequest = None) -> ApiListBenchmarkArenaCombinationsResponse:
     r"""
-    List the (task version, candidate) combinations opted into a benchmark
-    version's arena. Requires update access to the benchmark version.
+    List the (task version, candidate) combinations in a benchmark version's
+    arena: every arena task with each mapped candidate of its type, less those
+    opted out. Requires update access to the benchmark version.
 
     Example:
       curl -sSL -u fickleone:local_api_token \
@@ -379,9 +381,10 @@ class BenchmarksApiClient(object):
   def update_benchmark_arena_combinations(self, request: ApiUpdateBenchmarkArenaCombinationsRequest = None) -> ApiUpdateBenchmarkArenaCombinationsResponse:
     r"""
     Opt (task version, candidate) combinations into or out of a benchmark
-    version's arena. Requires update access to the benchmark version and read
-    access to each candidate added. Added combinations with nothing to show
-    voters are skipped and returned; the rest are saved.
+    version's arena. Every combination of an arena task and a mapped candidate
+    is in unless opted out, so opting in only undoes an opt-out. Requires
+    update access to the benchmark version and read access to each candidate
+    added.
 
     Example:
       curl -sSL -u fickleone:local_api_token \
@@ -506,3 +509,101 @@ class BenchmarksApiClient(object):
       request = ApiSetDisplayedBenchmarkMetricProducerRunRequest()
 
     return self._client.call("benchmarks.BenchmarksApiService", "SetDisplayedBenchmarkMetricProducerRun", request, ApiSetDisplayedBenchmarkMetricProducerRunResponse)
+
+  def cancel_benchmark_metric_producer_run(self, request: ApiCancelBenchmarkMetricProducerRunRequest = None) -> BenchmarkMetricProducerRun:
+    r"""
+    Cancel an in-flight (QUEUED or RUNNING) metric producer run: cancels its
+    KKB session, releases any Model Proxy reservation, and marks the run
+    ERRORED so the per-version single-flight lock is freed immediately.
+    Requires update access to the benchmark version.
+
+    Example:
+      curl -sSL -u fickleone:local_api_token \
+        -X POST \
+        http://localhost/api/v1/benchmarks/fickleone/my-benchmark/metrics/runs/1/cancel
+
+    Args:
+      request (ApiCancelBenchmarkMetricProducerRunRequest):
+        The request object; initialized to empty instance if not specified.
+    """
+
+    if request is None:
+      request = ApiCancelBenchmarkMetricProducerRunRequest()
+
+    return self._client.call("benchmarks.BenchmarksApiService", "CancelBenchmarkMetricProducerRun", request, BenchmarkMetricProducerRun)
+
+  def get_benchmark_metric_producer(self, request: ApiGetBenchmarkMetricProducerRequest = None) -> BenchmarkMetricProducer:
+    r"""
+    Get one BenchmarkMetricProducer on a benchmark version. Requires update
+    access to the benchmark version.
+
+    Args:
+      request (ApiGetBenchmarkMetricProducerRequest):
+        The request object; initialized to empty instance if not specified.
+    """
+
+    if request is None:
+      request = ApiGetBenchmarkMetricProducerRequest()
+
+    return self._client.call("benchmarks.BenchmarksApiService", "GetBenchmarkMetricProducer", request, BenchmarkMetricProducer)
+
+  def list_benchmark_metric_producers(self, request: ApiListBenchmarkMetricProducersRequest = None) -> ApiListBenchmarkMetricProducersResponse:
+    r"""
+    List BenchmarkMetricProducers configured on a benchmark version, newest
+    first. Requires update access to the benchmark version.
+
+    Args:
+      request (ApiListBenchmarkMetricProducersRequest):
+        The request object; initialized to empty instance if not specified.
+    """
+
+    if request is None:
+      request = ApiListBenchmarkMetricProducersRequest()
+
+    return self._client.call("benchmarks.BenchmarksApiService", "ListBenchmarkMetricProducers", request, ApiListBenchmarkMetricProducersResponse)
+
+  def get_benchmark_metric_producer_run(self, request: ApiGetBenchmarkMetricProducerRunRequest = None) -> BenchmarkMetricProducerRun:
+    r"""
+    Get one BenchmarkMetricProducerRun on a benchmark version. Requires update
+    access to the benchmark version.
+
+    Args:
+      request (ApiGetBenchmarkMetricProducerRunRequest):
+        The request object; initialized to empty instance if not specified.
+    """
+
+    if request is None:
+      request = ApiGetBenchmarkMetricProducerRunRequest()
+
+    return self._client.call("benchmarks.BenchmarksApiService", "GetBenchmarkMetricProducerRun", request, BenchmarkMetricProducerRun)
+
+  def list_benchmark_metric_producer_runs(self, request: ApiListBenchmarkMetricProducerRunsRequest = None) -> ApiListBenchmarkMetricProducerRunsResponse:
+    r"""
+    List BenchmarkMetricProducerRuns on a benchmark version, newest first.
+    Requires update access to the benchmark version.
+
+    Args:
+      request (ApiListBenchmarkMetricProducerRunsRequest):
+        The request object; initialized to empty instance if not specified.
+    """
+
+    if request is None:
+      request = ApiListBenchmarkMetricProducerRunsRequest()
+
+    return self._client.call("benchmarks.BenchmarksApiService", "ListBenchmarkMetricProducerRuns", request, ApiListBenchmarkMetricProducerRunsResponse)
+
+  def get_benchmark_metric_producer_run_logs(self, request: ApiGetBenchmarkMetricProducerRunLogsRequest = None) -> FileDownload:
+    r"""
+    Stream live SSE logs while the run is going, or download the saved logs
+    once it has ended. Requires update access to the benchmark version, and
+    only the user who started the run can read them.
+
+    Args:
+      request (ApiGetBenchmarkMetricProducerRunLogsRequest):
+        The request object; initialized to empty instance if not specified.
+    """
+
+    if request is None:
+      request = ApiGetBenchmarkMetricProducerRunLogsRequest()
+
+    return self._client.call("benchmarks.BenchmarksApiService", "GetBenchmarkMetricProducerRunLogs", request, FileDownload)
