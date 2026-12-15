@@ -8,6 +8,11 @@ class BenchmarkArenaArtifactType(enum.Enum):
   BENCHMARK_ARENA_ARTIFACT_TYPE_HTML = 3
   """Rendered in a sandboxed iframe."""
   BENCHMARK_ARENA_ARTIFACT_TYPE_TEXT = 4
+  BENCHMARK_ARENA_ARTIFACT_TYPE_GAME = 5
+  r"""
+  A playable HTML page, rendered like HTML. Its own type so arenas of games
+  can be told apart from other pages.
+  """
 
 class BenchmarkCandidateType(enum.Enum):
   r"""
@@ -50,6 +55,16 @@ class BenchmarkGalleryCardSize(enum.Enum):
   BENCHMARK_GALLERY_CARD_SIZE_MEDIUM = 3
   BENCHMARK_GALLERY_CARD_SIZE_LARGE = 4
   """One card per row, for outputs such as web pages that need room."""
+
+class BenchmarkMetricProducerRunState(enum.Enum):
+  """Values are persisted, so do not renumber."""
+  BENCHMARK_METRIC_PRODUCER_RUN_STATE_UNSPECIFIED = 0
+  BENCHMARK_METRIC_PRODUCER_RUN_STATE_QUEUED = 1
+  BENCHMARK_METRIC_PRODUCER_RUN_STATE_RUNNING = 2
+  BENCHMARK_METRIC_PRODUCER_RUN_STATE_COMPLETED = 3
+  """The session finished and its output was ingested as BenchmarkMetrics."""
+  BENCHMARK_METRIC_PRODUCER_RUN_STATE_ERRORED = 4
+  """Scheduling failed, the session failed, or its output failed validation."""
 
 class BenchmarkModelImportanceLevel(enum.Enum):
   r"""
@@ -166,8 +181,9 @@ class BenchmarkLeaderboardDisplayType(enum.Enum):
   """
   DOLLARS = 3
   r"""
-  Displays value as a dollar and cents amount, rounded to 2 sigfigs, ex:
-  $123.45, $456.00, $790.57
+  Displays value as a dollar and cents amount with thousands separators,
+  rounded to at least 2 decimal places, ex:
+  $3,522,744.93, $123.45, $456.00
   """
   CENTS = 4
   r"""
@@ -225,4 +241,14 @@ class BenchmarkVersionAgentMappingType(enum.Enum):
   """Saved to the DB. Do not modify existing values."""
   BENCHMARK_VERSION_AGENT_MAPPING_TYPE_UNSPECIFIED = 0
   BENCHMARK_VERSION_AGENT_MAPPING_TYPE_PRINCIPAL = 1
+
+class RunType(enum.Enum):
+  """Saved to the DB. Do not modify existing values."""
+  RUN_TYPE_UNSPECIFIED = 0
+  RUN_TYPE_NORMAL = 1
+  """An ordinary run that evaluates a candidate on a task version."""
+  RUN_TYPE_SHARD = 2
+  """A run over a single shard of a task version."""
+  RUN_TYPE_AGGREGATION = 3
+  """A run that aggregates the results of other runs."""
 

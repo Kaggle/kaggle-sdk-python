@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 from google.protobuf.field_mask_pb2 import FieldMask
-from kagglesdk.benchmarks.types.benchmark_enums import BenchmarkArenaArtifactType, BenchmarkCandidateType, BenchmarkEnqueueSkipPolicy, BenchmarkTaskCollaboratorRole, BenchmarkTaskRunState, BenchmarkTaskVersionCreationState, BenchmarkTaskVersionSource
+from kagglesdk.benchmarks.types.benchmark_enums import BenchmarkArenaArtifactType, BenchmarkCandidateType, BenchmarkEnqueueSkipPolicy, BenchmarkTaskCollaboratorRole, BenchmarkTaskRunState, BenchmarkTaskVersionCreationState, BenchmarkTaskVersionSource, RunType
 from kagglesdk.benchmarks.types.benchmark_task_run_service import BatchScheduleBenchmarkModelVersionResult
-from kagglesdk.benchmarks.types.benchmark_types import ApiTaskCreationValidationConfig, BenchmarkTaskDefinition, BenchmarkTaskOptions
+from kagglesdk.benchmarks.types.benchmark_types import ApiTaskCreationValidationConfig, BenchmarkTaskDefinition, BenchmarkTaskOptions, ModelProxyUsageAttribution
 from kagglesdk.kaggle_object import *
 from typing import List, Optional
 
@@ -1082,6 +1082,14 @@ class ApiBenchmarkTaskRun(KaggleObject):
       Whether the run's result was recorded rather than produced by executing the
       task on Kaggle, e.g. uploaded through CreateBenchmarkTaskRuns. True exactly
       when BenchmarkTaskRun.manual_user_id is set.
+    type (RunType)
+      Whether this is an ordinary run, one shard of a run split across machines,
+      or the run that aggregates those shards' results. A shard's result is
+      partial, so clients waiting for a final result should wait for the
+      aggregation run rather than for each shard.
+    usage (ApiBenchmarkTaskRunUsage)
+      Tokens and spend of the run's candidate. Unset when nothing was recorded,
+      which is not the same as a free run.
   """
 
   def __init__(self):
@@ -1096,6 +1104,8 @@ class ApiBenchmarkTaskRun(KaggleObject):
     self._model_version_config_slug = None
     self._result = None
     self._is_manual = False
+    self._type = RunType.RUN_TYPE_UNSPECIFIED
+    self._usage = None
     self._freeze()
 
   @property
@@ -1274,6 +1284,42 @@ class ApiBenchmarkTaskRun(KaggleObject):
       raise TypeError('is_manual must be of type bool')
     self._is_manual = is_manual
 
+  @property
+  def type(self) -> 'RunType':
+    r"""
+    Whether this is an ordinary run, one shard of a run split across machines,
+    or the run that aggregates those shards' results. A shard's result is
+    partial, so clients waiting for a final result should wait for the
+    aggregation run rather than for each shard.
+    """
+    return self._type
+
+  @type.setter
+  def type(self, type: 'RunType'):
+    if type is None:
+      del self.type
+      return
+    if not isinstance(type, RunType):
+      raise TypeError('type must be of type RunType')
+    self._type = type
+
+  @property
+  def usage(self) -> Optional['ApiBenchmarkTaskRunUsage']:
+    r"""
+    Tokens and spend of the run's candidate. Unset when nothing was recorded,
+    which is not the same as a free run.
+    """
+    return self._usage or None
+
+  @usage.setter
+  def usage(self, usage: Optional[Optional['ApiBenchmarkTaskRunUsage']]):
+    if usage is None:
+      del self.usage
+      return
+    if not isinstance(usage, ApiBenchmarkTaskRunUsage):
+      raise TypeError('usage must be of type ApiBenchmarkTaskRunUsage')
+    self._usage = usage
+
 
 class ApiBenchmarkTaskRunIds(KaggleObject):
   r"""
@@ -1346,6 +1392,187 @@ class ApiBenchmarkTaskRunResult(KaggleObject):
       raise TypeError('boolean_result must be of type bool')
     del self.numeric_result
     self._boolean_result = boolean_result
+
+
+class ApiBenchmarkTaskRunUsage(KaggleObject):
+  r"""
+  Public view of BenchmarkTaskRunUsage. Once Model Proxy's request logs for the
+  run have been synced, a few minutes after it ends, these are Model Proxy's
+  metered numbers, so they are filled in even for agents whose harness reports
+  no cost. Until then, or if Model Proxy logged nothing for the run, they are
+  the harness's own report. An aggregation run reports the sum over its shards.
+  Every field is optional because producers report different subsets.
+  Fields 1-6 are the candidate's; the LLM judge's spend is in the verifier_*
+  fields instead.
+
+  Attributes:
+    input_tokens (int)
+      Input tokens consumed, including any served from cache.
+    cache_tokens (int)
+      The cached subset of input_tokens.
+    output_tokens (int)
+      Output tokens produced.
+    cost_nanodollars (int)
+      Total spend in nanodollars (1e-9 USD).
+    step_count (int)
+      Agent steps taken, as the harness reported them. Model Proxy sees requests,
+      not steps, so this is never its number.
+    model_proxy_usage_attribution (ModelProxyUsageAttribution)
+      Set when the numbers are Model Proxy's: how far to trust the split between
+      the candidate's spend and the verifier's (LLM judge's).
+    verifier_input_tokens (int)
+      The LLM judge's usage, from Model Proxy only: set exactly when
+      model_proxy_usage_attribution is, and 0 for a run without a judge.
+      Input tokens include cached ones.
+    verifier_output_tokens (int)
+    verifier_cost_nanodollars (int)
+  """
+
+  def __init__(self):
+    self._input_tokens = None
+    self._cache_tokens = None
+    self._output_tokens = None
+    self._cost_nanodollars = None
+    self._step_count = None
+    self._model_proxy_usage_attribution = None
+    self._verifier_input_tokens = None
+    self._verifier_output_tokens = None
+    self._verifier_cost_nanodollars = None
+    self._freeze()
+
+  @property
+  def input_tokens(self) -> int:
+    """Input tokens consumed, including any served from cache."""
+    return self._input_tokens or 0
+
+  @input_tokens.setter
+  def input_tokens(self, input_tokens: Optional[int]):
+    if input_tokens is None:
+      del self.input_tokens
+      return
+    if not isinstance(input_tokens, int):
+      raise TypeError('input_tokens must be of type int')
+    self._input_tokens = input_tokens
+
+  @property
+  def cache_tokens(self) -> int:
+    """The cached subset of input_tokens."""
+    return self._cache_tokens or 0
+
+  @cache_tokens.setter
+  def cache_tokens(self, cache_tokens: Optional[int]):
+    if cache_tokens is None:
+      del self.cache_tokens
+      return
+    if not isinstance(cache_tokens, int):
+      raise TypeError('cache_tokens must be of type int')
+    self._cache_tokens = cache_tokens
+
+  @property
+  def output_tokens(self) -> int:
+    """Output tokens produced."""
+    return self._output_tokens or 0
+
+  @output_tokens.setter
+  def output_tokens(self, output_tokens: Optional[int]):
+    if output_tokens is None:
+      del self.output_tokens
+      return
+    if not isinstance(output_tokens, int):
+      raise TypeError('output_tokens must be of type int')
+    self._output_tokens = output_tokens
+
+  @property
+  def cost_nanodollars(self) -> int:
+    """Total spend in nanodollars (1e-9 USD)."""
+    return self._cost_nanodollars or 0
+
+  @cost_nanodollars.setter
+  def cost_nanodollars(self, cost_nanodollars: Optional[int]):
+    if cost_nanodollars is None:
+      del self.cost_nanodollars
+      return
+    if not isinstance(cost_nanodollars, int):
+      raise TypeError('cost_nanodollars must be of type int')
+    self._cost_nanodollars = cost_nanodollars
+
+  @property
+  def step_count(self) -> int:
+    r"""
+    Agent steps taken, as the harness reported them. Model Proxy sees requests,
+    not steps, so this is never its number.
+    """
+    return self._step_count or 0
+
+  @step_count.setter
+  def step_count(self, step_count: Optional[int]):
+    if step_count is None:
+      del self.step_count
+      return
+    if not isinstance(step_count, int):
+      raise TypeError('step_count must be of type int')
+    self._step_count = step_count
+
+  @property
+  def model_proxy_usage_attribution(self) -> 'ModelProxyUsageAttribution':
+    r"""
+    Set when the numbers are Model Proxy's: how far to trust the split between
+    the candidate's spend and the verifier's (LLM judge's).
+    """
+    return self._model_proxy_usage_attribution or ModelProxyUsageAttribution.MODEL_PROXY_USAGE_ATTRIBUTION_UNSPECIFIED
+
+  @model_proxy_usage_attribution.setter
+  def model_proxy_usage_attribution(self, model_proxy_usage_attribution: Optional['ModelProxyUsageAttribution']):
+    if model_proxy_usage_attribution is None:
+      del self.model_proxy_usage_attribution
+      return
+    if not isinstance(model_proxy_usage_attribution, ModelProxyUsageAttribution):
+      raise TypeError('model_proxy_usage_attribution must be of type ModelProxyUsageAttribution')
+    self._model_proxy_usage_attribution = model_proxy_usage_attribution
+
+  @property
+  def verifier_input_tokens(self) -> int:
+    r"""
+    The LLM judge's usage, from Model Proxy only: set exactly when
+    model_proxy_usage_attribution is, and 0 for a run without a judge.
+    Input tokens include cached ones.
+    """
+    return self._verifier_input_tokens or 0
+
+  @verifier_input_tokens.setter
+  def verifier_input_tokens(self, verifier_input_tokens: Optional[int]):
+    if verifier_input_tokens is None:
+      del self.verifier_input_tokens
+      return
+    if not isinstance(verifier_input_tokens, int):
+      raise TypeError('verifier_input_tokens must be of type int')
+    self._verifier_input_tokens = verifier_input_tokens
+
+  @property
+  def verifier_output_tokens(self) -> int:
+    return self._verifier_output_tokens or 0
+
+  @verifier_output_tokens.setter
+  def verifier_output_tokens(self, verifier_output_tokens: Optional[int]):
+    if verifier_output_tokens is None:
+      del self.verifier_output_tokens
+      return
+    if not isinstance(verifier_output_tokens, int):
+      raise TypeError('verifier_output_tokens must be of type int')
+    self._verifier_output_tokens = verifier_output_tokens
+
+  @property
+  def verifier_cost_nanodollars(self) -> int:
+    return self._verifier_cost_nanodollars or 0
+
+  @verifier_cost_nanodollars.setter
+  def verifier_cost_nanodollars(self, verifier_cost_nanodollars: Optional[int]):
+    if verifier_cost_nanodollars is None:
+      del self.verifier_cost_nanodollars
+      return
+    if not isinstance(verifier_cost_nanodollars, int):
+      raise TypeError('verifier_cost_nanodollars must be of type int')
+    self._verifier_cost_nanodollars = verifier_cost_nanodollars
 
 
 class ApiBenchmarkTaskSlug(KaggleObject):
@@ -3182,6 +3409,8 @@ ApiBenchmarkTaskRun._fields = [
   FieldMetadata("modelVersionConfigSlug", "model_version_config_slug", "_model_version_config_slug", str, None, PredefinedSerializer(), optional=True),
   FieldMetadata("result", "result", "_result", ApiBenchmarkTaskRunResult, None, KaggleObjectSerializer(), optional=True),
   FieldMetadata("isManual", "is_manual", "_is_manual", bool, False, PredefinedSerializer()),
+  FieldMetadata("type", "type", "_type", RunType, RunType.RUN_TYPE_UNSPECIFIED, EnumSerializer()),
+  FieldMetadata("usage", "usage", "_usage", ApiBenchmarkTaskRunUsage, None, KaggleObjectSerializer(), optional=True),
 ]
 
 ApiBenchmarkTaskRunIds._fields = [
@@ -3191,6 +3420,18 @@ ApiBenchmarkTaskRunIds._fields = [
 ApiBenchmarkTaskRunResult._fields = [
   FieldMetadata("numericResult", "numeric_result", "_numeric_result", float, None, PredefinedSerializer(), optional=True),
   FieldMetadata("booleanResult", "boolean_result", "_boolean_result", bool, None, PredefinedSerializer(), optional=True),
+]
+
+ApiBenchmarkTaskRunUsage._fields = [
+  FieldMetadata("inputTokens", "input_tokens", "_input_tokens", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("cacheTokens", "cache_tokens", "_cache_tokens", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("outputTokens", "output_tokens", "_output_tokens", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("costNanodollars", "cost_nanodollars", "_cost_nanodollars", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("stepCount", "step_count", "_step_count", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("modelProxyUsageAttribution", "model_proxy_usage_attribution", "_model_proxy_usage_attribution", ModelProxyUsageAttribution, None, EnumSerializer(), optional=True),
+  FieldMetadata("verifierInputTokens", "verifier_input_tokens", "_verifier_input_tokens", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("verifierOutputTokens", "verifier_output_tokens", "_verifier_output_tokens", int, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("verifierCostNanodollars", "verifier_cost_nanodollars", "_verifier_cost_nanodollars", int, None, PredefinedSerializer(), optional=True),
 ]
 
 ApiBenchmarkTaskSlug._fields = [

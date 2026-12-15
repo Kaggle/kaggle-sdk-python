@@ -1786,11 +1786,16 @@ class ApiGetDatasetMetadataRequest(KaggleObject):
   Attributes:
     owner_slug (str)
     dataset_slug (str)
+    dataset_version_number (int)
+      Optional. Selects the dataset version whose `download_notice` is returned;
+      `info` always describes the current version. Returns NotFound if the
+      version doesn't exist.
   """
 
   def __init__(self):
     self._owner_slug = ""
     self._dataset_slug = ""
+    self._dataset_version_number = None
     self._freeze()
 
   @property
@@ -1819,6 +1824,24 @@ class ApiGetDatasetMetadataRequest(KaggleObject):
       raise TypeError('dataset_slug must be of type str')
     self._dataset_slug = dataset_slug
 
+  @property
+  def dataset_version_number(self) -> int:
+    r"""
+    Optional. Selects the dataset version whose `download_notice` is returned;
+    `info` always describes the current version. Returns NotFound if the
+    version doesn't exist.
+    """
+    return self._dataset_version_number or 0
+
+  @dataset_version_number.setter
+  def dataset_version_number(self, dataset_version_number: Optional[int]):
+    if dataset_version_number is None:
+      del self.dataset_version_number
+      return
+    if not isinstance(dataset_version_number, int):
+      raise TypeError('dataset_version_number must be of type int')
+    self._dataset_version_number = dataset_version_number
+
   def endpoint(self):
     path = '/api/v1/datasets/metadata/{owner_slug}/{dataset_slug}'
     return path.format_map(self.to_field_map(self))
@@ -1835,11 +1858,16 @@ class ApiGetDatasetMetadataResponse(KaggleObject):
     error_message (str)
       Required for backwards-compatibility. See
       https://github.com/Kaggle/kaggle-cli/issues/235
+    download_notice (str)
+      Optional server-provided notice for CLI/API clients to display before or
+      during download. Kept outside `info` so `kaggle datasets metadata` does
+      not write it into user-editable dataset-metadata.json files.
   """
 
   def __init__(self):
     self._info = None
     self._error_message = None
+    self._download_notice = None
     self._freeze()
 
   @property
@@ -1873,8 +1901,30 @@ class ApiGetDatasetMetadataResponse(KaggleObject):
     self._error_message = error_message
 
   @property
+  def download_notice(self) -> str:
+    r"""
+    Optional server-provided notice for CLI/API clients to display before or
+    during download. Kept outside `info` so `kaggle datasets metadata` does
+    not write it into user-editable dataset-metadata.json files.
+    """
+    return self._download_notice or ""
+
+  @download_notice.setter
+  def download_notice(self, download_notice: Optional[str]):
+    if download_notice is None:
+      del self.download_notice
+      return
+    if not isinstance(download_notice, str):
+      raise TypeError('download_notice must be of type str')
+    self._download_notice = download_notice
+
+  @property
   def errorMessage(self):
     return self.error_message
+
+  @property
+  def downloadNotice(self):
+    return self.download_notice
 
 
 class ApiGetDatasetRequest(KaggleObject):
@@ -2952,11 +3002,13 @@ ApiGetDatasetFilesSummaryRequest._fields = [
 ApiGetDatasetMetadataRequest._fields = [
   FieldMetadata("ownerSlug", "owner_slug", "_owner_slug", str, "", PredefinedSerializer()),
   FieldMetadata("datasetSlug", "dataset_slug", "_dataset_slug", str, "", PredefinedSerializer()),
+  FieldMetadata("datasetVersionNumber", "dataset_version_number", "_dataset_version_number", int, None, PredefinedSerializer(), optional=True),
 ]
 
 ApiGetDatasetMetadataResponse._fields = [
   FieldMetadata("info", "info", "_info", DatasetInfo, None, KaggleObjectSerializer()),
   FieldMetadata("errorMessage", "error_message", "_error_message", str, None, PredefinedSerializer(), optional=True),
+  FieldMetadata("downloadNotice", "download_notice", "_download_notice", str, None, PredefinedSerializer(), optional=True),
 ]
 
 ApiGetDatasetRequest._fields = [

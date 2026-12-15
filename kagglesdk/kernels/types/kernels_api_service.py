@@ -690,7 +690,7 @@ class ApiGetKernelSessionLogsStreamRequest(KaggleObject):
       published by the session manager before giving up. The session manager
       only publishes the URL once the session has been allocated to a worker,
       so callers may need to wait while the session is queued. Defaults to 60
-      seconds; capped to 300 seconds.
+      seconds; capped to 170 seconds.
     user_name (str)
     kernel_slug (str)
     version_label (str)
@@ -763,7 +763,7 @@ class ApiGetKernelSessionLogsStreamRequest(KaggleObject):
     published by the session manager before giving up. The session manager
     only publishes the URL once the session has been allocated to a worker,
     so callers may need to wait while the session is queued. Defaults to 60
-    seconds; capped to 300 seconds.
+    seconds; capped to 170 seconds.
     """
     return self._wait_for_logs_url_seconds or 0
 
